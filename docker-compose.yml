@@ -1,0 +1,31 @@
+services:
+  # Backend group 1: the orders service, 3 identical replicas
+  orders:
+    build: .
+    environment:
+      - ROLE=orders
+    expose:
+      - "8000"          # internal only, not published to your laptop
+    deploy:
+      replicas: 3        # run 3 copies of this service
+
+  # Backend group 2: the payments service, 3 identical replicas
+  payments:
+    build: .
+    environment:
+      - ROLE=payments
+    expose:
+      - "8000"
+    deploy:
+      replicas: 3
+
+  # The load balancer in front of everything
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"        # you reach the whole system at http://localhost:8080
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - orders
+      - payments
